@@ -1,7 +1,8 @@
 #include <fs.h>
 #include <stdio.h>
-#include <sys/stat.h>
+#include <string.h>
 #include <stdbool.h>
+
 
 
 int  fat_init(FS *fs){
