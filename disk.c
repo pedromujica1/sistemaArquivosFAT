@@ -194,7 +194,64 @@ int  disk_format(const char *path, u16 total_sectors){
 
 int  disk_open(const char *path, FS *fs){
 
+    //confere buffer e caminho
+    if (!path || !fs) {
+        return -1;
+    }
+
+    //zera o struct de controle
+    memset(fs, 0, sizeof(FS));
+
+    //abrindo em modo leitura
+    fs->fp = fopen(path, "r+b");
+    if (!fs->fp) {
+        perror("Erro ao abrir o disco");
+        return -1;
+    }
+
+    //lendo setor 0
+    if (disk_read_sector(fs->fp, 0, &fs->boot) != 0) {
+        fprintf(stderr, "disco não formatado\n");
+        disk_close(fs);
+        return -1;
+    }
+
+    //confere f
+    u16 F_esperado = (2 * (u32)fs->boot.total_setores + SECTOR_SIZE - 1) / SECTOR_SIZE;
+
+    bool valid = (memcmp(fs->boot.assinatura, "FS16", 4) == 0) && (fs->boot.bytes_por_setor     == SECTOR_SIZE) && (fs->boot.setores_por_cluster == SECTORS_PER_CLUSTER) && (fs->boot.copias_da_fat       == FAT_COPIES) && (fs->boot.setores_reservados  == RESERVED_SECTORS) && (fs->boot.entradas_raiz       == MAX_ROOT_ENTRIES) && (fs->boot.total_setores       >= MIN_SECTORS) && (fs->boot.total_setores       <= MAX_SECTORS) && (fs->boot.setores_por_fat     == F_esperado);
+
+    if (!valid) {
+        fprintf(stderr, "disco não formatado\n");
+        disk_close(fs);
+        return -1;
+    }
+
+    // calcula (N = T - 33 - 2F)
+    //total das cluster de dados
+    fs->total_clusters = fs->boot.total_setores - 33 - (2 * fs->boot.setores_por_fat);
+
+    //carrega a FAT e os diretorios raiz para a RAM
+    if (fat_load(fs) != 0 || dir_load(fs) != 0) {
+        fprintf(stderr, "Erro ao carregar FAT ou diretório raiz.\n");
+        disk_close(fs);
+        return -1;
+    }
+
+    return 0;
+
 };
 void disk_close(FS *fs){
+
+    if (!fs) return;
+
+    if (fs->fat) {
+        free(fs->fat);
+        fs->fat = NULL;
+    }
+    if (fs->fp) {
+        fclose(fs->fp);
+        fs->fp = NULL;
+    }
 
 };
