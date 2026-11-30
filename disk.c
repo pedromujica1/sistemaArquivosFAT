@@ -219,7 +219,7 @@ int  disk_open(const char *path, FS *fs){
     //confere f
     u16 F_esperado = (2 * (u32)fs->boot.total_setores + SECTOR_SIZE - 1) / SECTOR_SIZE;
 
-    bool valid = (memcmp(fs->boot.assinatura, "FS16", 4) == 0) && (fs->boot.bytes_por_setor     == SECTOR_SIZE) && (fs->boot.setores_por_cluster == SECTORS_PER_CLUSTER) && (fs->boot.copias_da_fat       == FAT_COPIES) && (fs->boot.setores_reservados  == RESERVED_SECTORS) && (fs->boot.entradas_raiz       == MAX_ROOT_ENTRIES) && (fs->boot.total_setores       >= MIN_SECTORS) && (fs->boot.total_setores       <= MAX_SECTORS) && (fs->boot.setores_por_fat     == F_esperado);
+    bool valid = (memcmp(fs->boot.assinatura, "FS16", 4) == 0) && (fs->boot.bytes_por_setor==SECTOR_SIZE) && (fs->boot.setores_por_cluster==SECTORS_PER_CLUSTER) && (fs->boot.copias_da_fat==FAT_COPIES) && (fs->boot.setores_reservados==RESERVED_SECTORS) && (fs->boot.entradas_raiz==MAX_ROOT_ENTRIES) && (fs->boot.total_setores>= MIN_SECTORS) && (fs->boot.total_setores <= MAX_SECTORS) && (fs->boot.setores_por_fat == F_esperado);
 
     if (!valid) {
         fprintf(stderr, "disco não formatado\n");
