@@ -190,7 +190,17 @@ int fs_copy_in(FS *fs, const char *src_path, const char *dest_name) {
         return -1;
     }
 
-    //passo 1: abre a origem e descobre o tamanho S
+    //passo 1: confere se a origem e um arquivo comum, abre e descobre o tamanho S
+    struct stat st;
+    if (stat(src_path, &st) != 0) {
+        perror("Erro ao acessar o arquivo de origem");
+        return -1;
+    }
+    if (!S_ISREG(st.st_mode)) {
+        fprintf(stderr, "Erro: '%s' nao e um arquivo regular.\n", src_path);
+        return -1;
+    }
+
     FILE *src = fopen(src_path, "rb");
     if (!src) {
         perror("Erro ao abrir o arquivo de origem");
@@ -206,16 +216,19 @@ int fs_copy_in(FS *fs, const char *src_path, const char *dest_name) {
         fclose(src);
         return -1;
     }
-    u32 S = (u32)tam;
 
     //passo 3: clusters necessarios = ceil(S / 512), confere antes de gravar
-    u32 necessarios = (S + SECTOR_SIZE - 1) / SECTOR_SIZE;
-    if (fat_count_free(fs) < necessarios) {
-        fprintf(stderr, "Erro: espaco insuficiente (precisa de %u clusters, ha %u livres).\n",
-                necessarios, fat_count_free(fs));
+    //calcula em uint64_t para evitar overflow caso o arquivo seja muito grande
+    uint64_t necessarios64 = ((uint64_t)tam + SECTOR_SIZE - 1) / SECTOR_SIZE;
+    u32 livres = fat_count_free(fs);
+    if (necessarios64 > livres) {
+        fprintf(stderr, "Erro: espaco insuficiente (precisa de %llu clusters, ha %u livres).\n",
+                (unsigned long long)necessarios64, livres);
         fclose(src);
         return -1;
     }
+    u32 S = (u32)tam;
+    u32 necessarios = (u32)necessarios64;
 
     //passos 4 e 5: arquivo vazio nao recebe cluster (primeiro = 0)
     u16 primeiro = 0;

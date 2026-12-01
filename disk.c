@@ -72,9 +72,9 @@ u32  disk_cluster_to_sector(const FS *fs, u16 cluster){
 
 int  disk_format(const char *path, u16 total_sectors){
 
-    //verifica se està dentro do intervalo
+    //verifica se està dentro do intervalo (u16 ja limita em MAX_SECTORS = 65535)
     //verifica o path tbm
-    if (!path || total_sectors < MIN_SECTORS || total_sectors > MAX_SECTORS) {
+    if (!path || total_sectors < MIN_SECTORS) {
         fprintf(stderr, "Erro: total de setores deve estar entre %d e %d.\n",MIN_SECTORS, MAX_SECTORS);
         return -1;
     }
@@ -219,7 +219,7 @@ int  disk_open(const char *path, FS *fs){
     //confere f
     u16 F_esperado = (2 * (u32)fs->boot.total_setores + SECTOR_SIZE - 1) / SECTOR_SIZE;
 
-    bool valid = (memcmp(fs->boot.assinatura, "FS16", 4) == 0) && (fs->boot.bytes_por_setor==SECTOR_SIZE) && (fs->boot.setores_por_cluster==SECTORS_PER_CLUSTER) && (fs->boot.copias_da_fat==FAT_COPIES) && (fs->boot.setores_reservados==RESERVED_SECTORS) && (fs->boot.entradas_raiz==MAX_ROOT_ENTRIES) && (fs->boot.total_setores>= MIN_SECTORS) && (fs->boot.total_setores <= MAX_SECTORS) && (fs->boot.setores_por_fat == F_esperado);
+    bool valid = (memcmp(fs->boot.assinatura, "FS16", 4) == 0) && (fs->boot.bytes_por_setor==SECTOR_SIZE) && (fs->boot.setores_por_cluster==SECTORS_PER_CLUSTER) && (fs->boot.copias_da_fat==FAT_COPIES) && (fs->boot.setores_reservados==RESERVED_SECTORS) && (fs->boot.entradas_raiz==MAX_ROOT_ENTRIES) && (fs->boot.total_setores >= MIN_SECTORS) && (fs->boot.setores_por_fat == F_esperado);
 
     if (!valid) {
         fprintf(stderr, "disco não formatado\n");

@@ -87,8 +87,6 @@ make clean    # remove objetos, binário e imagens
 ./fs16 remove <disco> <nome_no_fs>       # remove arquivo
 ```
 
-> Os nomes dos subcomandos acima devem coincidir com os implementados em `main.c`; ajuste este trecho se forem diferentes.
-
 ### Exemplo
 
 ```bash
